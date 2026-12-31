@@ -1,3 +1,35 @@
+<!--
+Copyright (c) Stanford University, The Regents of the University of
+              California, and others.
+
+All Rights Reserved.
+
+See LICENSE.txt for additional details.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject
+to the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+
 ## About svOneDSolver
 
 svOneDSolver is a c++ code that solves for blood pressure and flow in deformable 1D hemodynamic networks. 
@@ -32,6 +64,22 @@ Run the simulation using a JSON input file
 ~~~
 svOneDSolver -jsonInput "<jsonInputFile>.json"
 ~~~
+
+### Comparing timesteps in a legacy coronary case
+
+In the [coronary pressure example](Tests/SystemTests/cases/Left_coronary_inlet_pressure_wave_outlet_coronary.in), changing only the timestep from 5 ms to 1 ms shortens the run from 2 s to 0.4 s. It also changes how often the solver saves results.
+
+The first three fields after `SOLVEROPTIONS` determine both intervals. Multiply the timestep by the total step count for the run duration and by the steps between saves for the output interval.
+
+| Timestep (s) | Steps between saves | Total steps | Duration (s) | Output interval (ms) |
+| --- | --- | --- | --- | --- |
+| 0.005 | 10 | 400 | 2 | 50 |
+| 0.001 | 10 | 400 | 0.4 | 10 |
+| 0.001 | 50 | 2000 | 2 | 50 |
+
+The first and third rows cover the same time and save every 50 ms. A peak can still fall between saves. To inspect it, set the second field to `1` in both runs, check the logged times and compare the same vessel location and beat. Compare successive beats to check for startup effects.
+
+See [issue #127](https://github.com/SimVascular/svOneDSolver/issues/127) for the reported example.
 
 ### Manually run tests
 System and unit tests can be run using ctest and pytest commands. 
